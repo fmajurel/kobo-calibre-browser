@@ -3,15 +3,17 @@ from fastapi.responses import FileResponse
 
 from database import get_db
 from repositories import book_repo
+from textes import content_disposition, nom_fichier
+from web import extension
 
 router = APIRouter()
 
-# Formats autorisés (en minuscules)
-ALLOWED_FORMATS = {"epub", "mobi", "azw3", "pdf", "txt", "rtf", "lit", "lrf", "kepub"}
-
+# Formats autorisés. KEPUB : même type MIME qu'EPUB, comme calibre-web et
+# send2ereader ; c'est l'extension .kepub.epub qui le distingue.
 _MIME_TYPES = {
     "epub": "application/epub+zip",
-    "kepub": "application/epub+zip",   # KEPUB = epub Kobo, même type MIME
+    "original_epub": "application/epub+zip",
+    "kepub": "application/epub+zip",
     "mobi": "application/x-mobipocket-ebook",
     "azw3": "application/vnd.amazon.ebook",
     "pdf": "application/pdf",
@@ -23,35 +25,26 @@ _MIME_TYPES = {
 
 
 @router.get("/{book_id}/{fmt}")
-def download(book_id: int, fmt: str):
-    fmt_lower = fmt.lower()
-
-    if fmt_lower not in ALLOWED_FORMATS:
-        raise HTTPException(status_code=400, detail=f"Format non supporté : {fmt}")
+@router.get("/{book_id}/{fmt}/{nom}")
+def download(book_id: int, fmt: str, nom: str = ""):
+    """`nom` n'est pas utilisé : il donne seulement une URL finissant par le nom du fichier."""
+    fmt = fmt.lower()
+    if fmt not in _MIME_TYPES:
+        raise HTTPException(404, "Format non proposé")
 
     with get_db() as conn:
-        # Récupère le titre pour le nom de fichier
-        book_row = conn.execute(
-            "SELECT title FROM books WHERE id = ?", (book_id,)
-        ).fetchone()
-        if not book_row:
-            raise HTTPException(status_code=404, detail="Livre introuvable")
+        livre = conn.execute("SELECT title FROM books WHERE id = ?", (book_id,)).fetchone()
+        chemin = book_repo.get_book_file_path(conn, book_id, fmt) if livre else None
+    if not chemin:
+        raise HTTPException(404, "Fichier introuvable pour ce livre")
 
-        file_path = book_repo.get_book_file_path(conn, book_id, fmt_lower)
-
-    if not file_path:
-        raise HTTPException(
-            status_code=404,
-            detail=f"Fichier {fmt.upper()} introuvable pour ce livre",
-        )
-
-    # Nom de fichier propre pour le téléchargement
-    safe_title = "".join(c for c in book_row["title"] if c.isalnum() or c in " -_")[:60]
-    # Les fichiers KEPUB ont l'extension .kepub (format natif Kobo)
-    filename = f"{safe_title}.kepub" if fmt_lower == "kepub" else f"{safe_title}.{fmt_lower}"
-
+    ascii_, unicode_ = nom_fichier(livre["title"], f"livre-{book_id}")
     return FileResponse(
-        file_path,
-        media_type=_MIME_TYPES.get(fmt_lower, "application/octet-stream"),
-        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+        chemin,
+        media_type=_MIME_TYPES[fmt],
+        headers={
+            "Content-Disposition": content_disposition(ascii_, unicode_, extension(fmt)),
+            # Cloudflare garderait sinon une copie des .pdf, hors connexion
+            "Cache-Control": "private, no-cache",
+        },
     )

@@ -311,12 +311,8 @@ def get_book_file_path(conn: sqlite3.Connection, book_id: int, fmt: str) -> Path
 
     # Construire le chemin absolu
     library = settings.calibre_library_path
-    base = library / book_row["path"] / data_row["name"]
-    if fmt_upper == "KEPUB":
-        # Calibre stocke les fichiers KEPUB avec l'extension simple .kepub
-        file_path = base.parent / (base.name + ".kepub")
-    else:
-        file_path = base.with_suffix(f".{fmt_upper.lower()}")
+    # Extension ajoutée au nom, jamais substituée : un nom peut contenir un point
+    file_path = library / book_row["path"] / f"{data_row['name']}.{fmt_upper.lower()}"
 
     # Vérification anti path traversal
     try:
@@ -420,79 +416,3 @@ def search_books(
         items=_rows_to_list_items(conn, rows),
         meta=PaginationMeta(page=page, per_page=per_page, total=total),
     )
-
-
-def get_books_by_author(
-    conn: sqlite3.Connection,
-    author_id: int,
-    page: int = 1,
-    per_page: int = 20,
-) -> Page[BookListItem]:
-    offset = (page - 1) * per_page
-    total = conn.execute(
-        "SELECT COUNT(*) FROM books_authors_link WHERE author = ?", (author_id,)
-    ).fetchone()[0]
-
-    rows = conn.execute(
-        """
-        SELECT b.id, b.title, b.sort, b.has_cover, b.series_index
-        FROM books b
-        JOIN books_authors_link bal ON bal.book = b.id
-        WHERE bal.author = ?
-        ORDER BY b.sort
-        LIMIT ? OFFSET ?
-        """,
-        (author_id, per_page, offset),
-    ).fetchall()
-
-    return Page(
-        items=_rows_to_list_items(conn, rows),
-        meta=PaginationMeta(page=page, per_page=per_page, total=total),
-    )
-
-
-def get_books_by_tag(
-    conn: sqlite3.Connection,
-    tag_id: int,
-    page: int = 1,
-    per_page: int = 20,
-) -> Page[BookListItem]:
-    offset = (page - 1) * per_page
-    total = conn.execute(
-        "SELECT COUNT(*) FROM books_tags_link WHERE tag = ?", (tag_id,)
-    ).fetchone()[0]
-
-    rows = conn.execute(
-        """
-        SELECT b.id, b.title, b.sort, b.has_cover, b.series_index
-        FROM books b
-        JOIN books_tags_link btl ON btl.book = b.id
-        WHERE btl.tag = ?
-        ORDER BY b.sort
-        LIMIT ? OFFSET ?
-        """,
-        (tag_id, per_page, offset),
-    ).fetchall()
-
-    return Page(
-        items=_rows_to_list_items(conn, rows),
-        meta=PaginationMeta(page=page, per_page=per_page, total=total),
-    )
-
-
-def get_books_by_series(
-    conn: sqlite3.Connection,
-    series_id: int,
-) -> list[BookListItem]:
-    """Retourne tous les livres d'une série, triés par series_index."""
-    rows = conn.execute(
-        """
-        SELECT b.id, b.title, b.sort, b.has_cover, b.series_index
-        FROM books b
-        JOIN books_series_link bsl ON bsl.book = b.id
-        WHERE bsl.series = ?
-        ORDER BY b.series_index
-        """,
-        (series_id,),
-    ).fetchall()
-    return _rows_to_list_items(conn, rows)

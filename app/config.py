@@ -8,8 +8,16 @@ class Settings(BaseSettings):
     # Chemin vers la bibliothèque Calibre (monté en volume Docker)
     calibre_library_path: Path = Path("/calibre-library")
 
-    # Nombre de livres par page
-    items_per_page: int = 20
+    # Écrans de la liseuse : nombre de lignes par page, sans défilement.
+    # 6 tient à coup sûr sur une Clara 2E ; essayer 7 ou 8 si /diag montre de la place.
+    books_per_page: int = 6
+    # Auteurs, genres et séries par page (sous la grille des lettres)
+    index_per_page: int = 6
+
+    # Vignettes en niveaux de gris (volume sur le SSD)
+    thumbs_path: Path = Path("/vignettes")
+    # Intervalle entre deux recherches de vignettes manquantes, en secondes
+    thumbs_interval: int = 600
 
     # Niveau de log
     log_level: str = "info"

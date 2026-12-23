@@ -1,32 +1,25 @@
-const CACHE = 'calibre-pwa-v1';
-const PRECACHE = ['/app', '/static/app.css', '/static/app.js'];
+// sw.js — auto-destruction du service worker orphelin.
+// Remplace l'ancien SW "network-first" qui cassait les requetes htmx
+// en interceptant les redirections. Se desenregistre et purge ses
+// caches des la prochaine visite, sur chaque appareil.
 
-self.addEventListener('install', e => {
-    self.skipWaiting();
-    e.waitUntil(caches.open(CACHE).then(c => c.addAll(PRECACHE)));
-});
+self.addEventListener('install', () => self.skipWaiting());
 
-self.addEventListener('activate', e => {
-    e.waitUntil(
-        caches.keys().then(keys =>
-            Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
-        ).then(() => clients.claim())
-    );
-});
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    try {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((k) => caches.delete(k)));
+    } catch (e) { /* ignore */ }
 
-self.addEventListener('fetch', e => {
-    if (e.request.method !== 'GET') return;
-    // Toujours réseau en premier ; cache seulement en fallback offline
-    e.respondWith(
-        fetch(e.request)
-            .then(res => {
-                // Mettre en cache les assets statiques
-                if (e.request.url.includes('/static/')) {
-                    const clone = res.clone();
-                    caches.open(CACHE).then(c => c.put(e.request, clone));
-                }
-                return res;
-            })
-            .catch(() => caches.match(e.request))
-    );
+    await self.registration.unregister();
+
+    // Recharger les onglets ouverts pour repartir sur le reseau, sans SW.
+    const clients = await self.clients.matchAll({ type: 'window' });
+    for (const client of clients) {
+      if ('navigate' in client) {
+        try { client.navigate(client.url); } catch (e) { /* ignore */ }
+      }
+    }
+  })());
 });

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h1>Diagnostic de l'écran</h1>
+<p><b>Navigateur</b> : {{ agent }}</p>
+<p id="mesures">JavaScript est inactif : pas de mesure possible.</p>
+<script>
+(function () {
+  var d = document.documentElement, s = window.screen;
+  document.getElementById('mesures').innerHTML =
+    '<b>Fenêtre</b> : ' + window.innerWidth + ' x ' + window.innerHeight +
+    '<br><b>Zone utile</b> : ' + d.clientWidth + ' x ' + d.clientHeight +
+    '<br><b>Écran</b> : ' + s.width + ' x ' + s.height +
+    '<br><b>Densité de pixels</b> : ' + (window.devicePixelRatio || 'inconnue') +
+    '<br><b>Taille du texte</b> : ' + window.getComputedStyle(document.body, null).fontSize;
+})();
+</script>
+{% endblock %}

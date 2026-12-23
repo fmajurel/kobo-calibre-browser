@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "_livres.html" import livres, pagination with context %}
+{% block contenu %}
+{% if tri %}
+<table class="tris"><tr>
+{%- for cle, nom in [("recent", "Récents"), ("titre", "Par titre"), ("auteur", "Par auteur")] %}
+<td><a href="{{ lien(base, tri=cle if cle != 'recent' else '') }}"{% if tri == cle %} class="ici"{% endif %}>{{ nom }}</a></td>
+{%- endfor %}
+</tr></table>
+{% else %}
+<h1>{{ titre }} <small>{{ liste.total }} livre{{ "s" if liste.total > 1 }}</small></h1>
+{% endif %}
+{% if liste.elements %}{{ livres(liste) }}{% else %}<p class="vide">Aucun livre.</p>{% endif %}
+{{ pagination(liste, base, params) }}
+{% endblock %}

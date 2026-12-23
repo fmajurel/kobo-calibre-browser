@@ -15,8 +15,13 @@ services:
         source: ${CALIBRE_LIBRARY_PATH}
         target: /calibre-library
         read_only: true
+      # Vignettes en niveaux de gris, sur le SSD (recréées seules si on vide le dossier)
+      - type: bind
+        source: ${THUMBS_PATH:-/mnt/cache/appdata/kobo-calibre-browser/vignettes}
+        target: /vignettes
 
     environment:
+      - FORWARDED_ALLOW_IPS=*
       - CALIBRE_LIBRARY_PATH=/calibre-library
       - ITEMS_PER_PAGE=${ITEMS_PER_PAGE:-20}
       - LOG_LEVEL=${LOG_LEVEL:-info}

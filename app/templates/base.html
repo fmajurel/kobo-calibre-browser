@@ -1,50 +1,17 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="htmx-config" content='{"historyEnabled":false}'>
-  <title>{% block title %}Bibliotheque{% endblock %} -- Calibre</title>
-  <link rel="stylesheet" href="/static/css/eink.css?v=14">
-  <script src="/static/js/htmx.min.js"></script>
-  <script>
-    document.addEventListener('htmx:beforeHistoryUpdate', function(e) {
-      e.preventDefault();
-    });
-  </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ titre }} - Bibliothèque</title>
+<link rel="stylesheet" href="/static/css/eink.css?v={{ css_version }}">
 </head>
-<body hx-boost="true">
-  <header class="site-header">
-    <a href="/" class="site-title">Bibliotheque</a>
-    {% if breadcrumbs %}
-    <nav class="breadcrumb" aria-label="Navigation">
-      <a href="/">Accueil</a>
-      {% for label, url in breadcrumbs %}
-        <span aria-hidden="true"> &rsaquo; </span>
-        {% if loop.last %}
-          <span class="current">{{ label }}</span>
-        {% else %}
-          <a href="{{ url }}">{{ label }}</a>
-        {% endif %}
-      {% endfor %}
-    </nav>
-    {% endif %}
-    <form class="search-form" action="/search" method="get">
-      <input type="search" name="q" placeholder="Rechercher un livre ou auteur..." value="{{ q | default('') }}" autocomplete="off" autocorrect="off" autocapitalize="off">
-      <button type="submit" aria-label="Chercher">Chercher</button>
-    </form>
-  </header>
-  <main class="main-content">{% block content %}{% endblock %}</main>
-  <footer class="site-footer">
-    <a href="/">Accueil</a><span>&middot;</span>
-    <a href="/books">Livres</a><span>&middot;</span>
-    <a href="/authors">Auteurs</a><span>&middot;</span>
-    <a href="/tags">Genres</a><span>&middot;</span>
-    <a href="/series">Series</a>
-  </footer>
-  <div class="scroll-buttons">
-    <button class="btn-scroll btn-scroll-up" onclick="window.scrollBy(0, -Math.round(window.innerHeight * 0.9))" aria-label="Defiler vers le haut"></button>
-    <button class="btn-scroll btn-scroll-down" onclick="window.scrollBy(0, Math.round(window.innerHeight * 0.9))" aria-label="Defiler vers le bas"></button>
-  </div>
+<body>
+<table class="onglets"><tr>
+{%- for cle, url, nom in [("livres", "/books", "Livres"), ("authors", "/authors", "Auteurs"), ("tags", "/tags", "Genres"), ("series", "/series", "Séries"), ("recherche", "/search", "Chercher")] %}
+<td><a href="{{ url }}"{% if onglet == cle %} class="ici"{% endif %}>{{ nom }}</a></td>
+{%- endfor %}
+</tr></table>
+{% block contenu %}{% endblock %}
 </body>
 </html>

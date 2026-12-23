@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_livres.html" import livres, pagination with context %}
+{% block contenu %}
+<form action="/search" method="get">
+<table class="chercher"><tr>
+<td><input type="text" name="q" value="{{ q }}" autocomplete="off" autocorrect="off" autocapitalize="off"></td>
+<td class="ok"><input type="submit" value="Chercher"></td>
+</tr></table>
+</form>
+{% if liste is none %}
+<p>Titre, auteur ou série. Les accents ne sont pas nécessaires, et quelques lettres suffisent.</p>
+<p><a href="/diag">Diagnostic de l'écran</a></p>
+{% elif liste.elements %}
+{{ livres(liste) }}
+{{ pagination(liste, base, params) }}
+{% else %}
+<p class="vide">Aucun résultat pour « {{ q }} ».</p>
+{% endif %}
+{% endblock %}

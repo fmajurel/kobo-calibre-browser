@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block contenu %}
+<table class="fiche"><tr>
+<td class="couv"><img src="/vignettes/{{ image }}" width="{{ vignette.m[0] }}" height="{{ vignette.m[1] }}" alt=""></td>
+<td>
+<h1>{{ livre.title }}</h1>
+<p>{% for a in livre.authors %}<a class="fil" href="/authors/{{ a.id }}">{{ a.name | replace("|", ",") }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+{% if livre.series %}<p>Série : <a class="fil" href="/series/{{ livre.series.id }}">{{ livre.series.name }}</a>, tome {{ tome }}</p>{% endif %}
+{% if livre.publisher or livre.pubdate %}<p>{{ livre.publisher or "" }}{% if livre.publisher and livre.pubdate %}, {% endif %}{{ livre.pubdate.year if livre.pubdate else "" }}</p>{% endif %}
+{% if livre.rating %}<p>Note : {{ livre.rating // 2 }}/5</p>{% endif %}
+</td>
+</tr></table>
+{% if formats %}
+<table class="formats">
+{%- for rang in formats | batch(2, none) %}
+<tr>{% for f in rang %}<td>{% if f %}<a href="{{ lien_fichier(livre.id, livre.title, f.format) }}"><b>{{ "EPUB original" if f.format == "ORIGINAL_EPUB" else f.format }}</b> {{ f.size_bytes | taille }}</a>{% endif %}</td>{% endfor %}</tr>
+{%- endfor %}
+</table>
+{% else %}
+<p class="vide">Aucun fichier à télécharger.</p>
+{% endif %}
+{% if resume %}<div class="resume">{{ resume | safe }}</div>{% endif %}
+{% if livre.tags %}<p class="genres">Genres : {% for t in livre.tags %}<a class="fil" href="/tags/{{ t.id }}">{{ t.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+{% endblock %}

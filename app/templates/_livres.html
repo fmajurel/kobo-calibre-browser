@@ -1,0 +1,22 @@
+{% macro livres(liste) %}
+<table class="livres">
+{%- for l in liste.elements %}
+{%- set fiche = "/books/%d" % l.id %}
+<tr>
+<td class="couv"><a href="{{ fiche }}"><img src="/vignettes/{{ l.vignette }}" width="{{ vignette.s[0] }}" height="{{ vignette.s[1] }}" alt=""></a></td>
+<td class="texte"><a href="{{ fiche }}"><span class="titre">{{ l.titre }}</span><span class="auteur">{{ l.auteurs }}{% if l.serie %} ({{ l.serie }}){% endif %}</span></a></td>
+<td class="prendre">{% if l.format %}<a href="{{ lien_fichier(l.id, l.titre, l.format) }}"><b>{{ l.format }}</b><span>{{ l.taille | taille }}</span></a>{% else %}<i>Aucun fichier</i>{% endif %}</td>
+</tr>
+{%- endfor %}
+</table>
+{% endmacro %}
+
+{% macro pagination(liste, base, params) %}
+{% if liste.pages > 1 %}
+<table class="pages"><tr>
+<td>{% if liste.page > 1 %}<a href="{{ lien(base, **dict(params, page=liste.page - 1)) }}">Précédent</a>{% endif %}</td>
+<td class="num">{{ liste.page }} / {{ liste.pages }}</td>
+<td>{% if liste.page < liste.pages %}<a href="{{ lien(base, **dict(params, page=liste.page + 1)) }}">Suivant</a>{% endif %}</td>
+</tr></table>
+{% endif %}
+{% endmacro %}

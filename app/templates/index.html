@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "_livres.html" import pagination with context %}
+{% block contenu %}
+{% if lettres %}
+<table class="lettres">
+{%- for rang in lettres | batch(9, "") %}
+<tr>{% for l in rang %}<td>{% if l %}<a href="{{ lien(base, lettre=l) }}"{% if l == lettre %} class="ici"{% endif %}>{{ l }}</a>{% endif %}</td>{% endfor %}</tr>
+{%- endfor %}
+</table>
+{% endif %}
+<table class="noms">
+{%- for e in liste.elements %}
+<tr><td><a href="{{ base }}/{{ e.id }}">{{ e.nom }}</a></td><td class="nb">{{ e.nombre }}</td></tr>
+{%- endfor %}
+</table>
+{{ pagination(liste, base, params) }}
+{% endblock %}

@@ -12,8 +12,9 @@ Interface web de navigation dans une bibliothèque Calibre, optimisée pour la *
                                     ▼
           [Docker: kobo-calibre FastAPI :8000]
                ├── lit SQLite directement
-               ├── Jinja2 SSR + HTMX
-               └── FileResponse (covers + downloads)
+               ├── Jinja2, pages HTML sans JavaScript
+               ├── vignettes en niveaux de gris (volume /vignettes, sur SSD)
+               └── FileResponse (téléchargements)
                                     │
                               Traefik (HTTPS)
                               Authelia (auth)
@@ -102,6 +103,13 @@ access_control:
 - 🖼️ **Couvertures** des livres avec cache navigateur
 - 📱 **UI e-ink** : zéro animation, contraste maximal, zones de tap ≥44px
 
+## Réglages de la liseuse
+
+- `books_per_page` et `index_per_page` dans `app/config.py` : nombre de lignes par page (6). Reconstruire l'image après modification.
+- `/diag` affiche la taille de fenêtre et la densité de pixels du navigateur, et journalise le User-Agent.
+- Vignettes : dossier `vignettes/` (ou `THUMBS_PATH` dans `.env`), propriétaire `1000:1000`. Il peut être vidé, tout est recréé au démarrage.
+- `ITEMS_PER_PAGE` n'est plus utilisé.
+
 ## Coexistence avec calibre-web
 
 Ce container lit la bibliothèque Calibre **en lecture seule** — il ne modifie jamais `metadata.db`. Il peut donc tourner en parallèle de calibre-web sans aucune interférence :
@@ -129,10 +137,13 @@ kobo-calibre-browser/
     ├── Dockerfile
     ├── main.py              # Point d'entrée FastAPI
     ├── config.py            # Paramètres (Pydantic Settings)
+    ├── textes.py            # Tri, recherche sans accents, noms de fichiers
+    ├── vignettes.py         # Création des vignettes
+    ├── web.py               # Gabarits et liens
     ├── database.py          # Accès SQLite Calibre (read-only)
     ├── models/              # Modèles Pydantic
     ├── repositories/        # Requêtes SQL
     ├── routes/              # Routes FastAPI
     ├── templates/           # Templates Jinja2
-    └── static/              # CSS, JS (HTMX), images
+    └── static/              # CSS liseuse, fichiers de la version mobile /app
 ```
