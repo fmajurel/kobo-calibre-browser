@@ -1,0 +1,21 @@
+# Propositions de mise à jour, une fois par mois. Rien n'est appliqué sur le NAS :
+# après une fusion, il faut reconstruire l'application concernée.
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directory: "/app"
+    schedule:
+      interval: "monthly"
+      time: "08:00"
+      timezone: "Europe/Paris"
+    groups:
+      kobo:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "docker"
+    directory: "/app"
+    schedule:
+      interval: "monthly"
+      time: "08:00"
+      timezone: "Europe/Paris"
