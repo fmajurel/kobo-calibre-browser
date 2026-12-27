@@ -74,6 +74,9 @@ async def require_auth(request: Request, call_next):
         return RedirectResponse(
             f"/login?next={quote(cible, safe='')}", status_code=302, headers=SANS_CACHE
         )
+    # Prolonge la session de 30 jours à chaque visite : Starlette ne renvoie plus
+    # le cookie si la session n'a pas été modifiée
+    request.session["authenticated"] = True
     return await call_next(request)
 
 
