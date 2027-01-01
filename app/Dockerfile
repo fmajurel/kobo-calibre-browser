@@ -1,4 +1,4 @@
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 # Dépendances système minimales (curl pour healthcheck)
 RUN apt-get update && apt-get install -y --no-install-recommends \
